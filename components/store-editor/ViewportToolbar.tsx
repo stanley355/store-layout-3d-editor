@@ -1,18 +1,16 @@
-import { Box, Focus, RotateCcw, Trash2 } from "lucide-react";
+import { Focus, Maximize2, RotateCcw, Trash2 } from "lucide-react";
 
 type ViewportToolbarProps = {
   hasLayout: boolean;
-  wireframe: boolean;
-  onToggleWireframe: () => void;
   onFitView: () => void;
+  onOpenFullscreen: () => void;
   onClear: () => void;
 };
 
 export function ViewportToolbar({
   hasLayout,
-  wireframe,
-  onToggleWireframe,
   onFitView,
+  onOpenFullscreen,
   onClear,
 }: ViewportToolbarProps) {
   return (
@@ -29,11 +27,11 @@ export function ViewportToolbar({
       <button
         className="inline-flex h-9 items-center gap-2 rounded-md border border-zinc-200 bg-white px-3 text-sm font-medium text-zinc-700 shadow-sm transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50"
         type="button"
-        onClick={onToggleWireframe}
+        onClick={onOpenFullscreen}
         disabled={!hasLayout}
       >
-        <Box aria-hidden="true" size={16} />
-        {wireframe ? "Solid" : "Wireframe"}
+        <Maximize2 aria-hidden="true" size={16} />
+        Fullscreen
       </button>
       <button
         className="inline-flex h-9 items-center gap-2 rounded-md border border-zinc-200 bg-white px-3 text-sm font-medium text-zinc-700 shadow-sm transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50"

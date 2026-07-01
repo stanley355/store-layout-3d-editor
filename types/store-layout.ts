@@ -1,4 +1,4 @@
-export type LayoutObjectKind = "floor" | "wall" | "fixture" | "marker" | "detail";
+export type LayoutObjectKind = "floor" | "wall" | "showcase" | "chair" | "table" | "detail";
 
 export type Vec2 = {
   x: number;
@@ -25,6 +25,7 @@ export type LayoutObject = {
   height: number;
   elevation: number;
   selectable: boolean;
+  countable: boolean;
 };
 
 export type StoreLayout = {

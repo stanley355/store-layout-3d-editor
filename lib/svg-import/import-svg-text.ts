@@ -3,7 +3,14 @@ import type { Shape, ShapePath } from "three";
 import type { LayoutObject, StoreLayout, SvgImportOptions, Vec2 } from "@/types/store-layout";
 import { getBounds, getPolygonArea } from "@/lib/scene/bounds";
 import { normalizeSvgPoint } from "@/lib/scene/normalize";
-import { KIND_ELEVATION_MAP, KIND_HEIGHT_MAP, KIND_LABEL_MAP } from "./config";
+import {
+  FURNITURE_FILL_COLOR,
+  FURNITURE_MIN_AREA,
+  KIND_ELEVATION_MAP,
+  KIND_HEIGHT_MAP,
+  KIND_LABEL_MAP,
+  TABLE_ASPECT_RATIO,
+} from "./config";
 import { classifySvgStyle } from "./classify-shape";
 import { readSvgSource } from "./read-svg-source";
 
@@ -81,25 +88,57 @@ function convertShape(
   const dedupedPoints = removeDuplicateClosingPoint(points);
   const area = getPolygonArea(dedupedPoints);
 
-  if (classification.kind === "detail" && area < options.minDetailArea) {
+  if (dedupedPoints.length < 3 || area === 0) {
     return null;
   }
 
-  if (dedupedPoints.length < 3 || area === 0) {
+  const kind = getSemanticKind(classification.kind, classification.sourceColor, dedupedPoints);
+
+  if (kind === "detail" && area < options.minDetailArea) {
     return null;
   }
 
   return {
     id: `svg-${pathIndex}-${shapeIndex}`,
-    kind: classification.kind,
+    kind,
     sourceColor: classification.sourceColor,
-    label: KIND_LABEL_MAP[classification.kind],
+    label: KIND_LABEL_MAP[kind],
     points: dedupedPoints,
     bounds: getBounds(dedupedPoints),
-    height: KIND_HEIGHT_MAP[classification.kind],
-    elevation: KIND_ELEVATION_MAP[classification.kind],
-    selectable: classification.kind !== "detail",
+    height: KIND_HEIGHT_MAP[kind],
+    elevation: KIND_ELEVATION_MAP[kind],
+    selectable: kind !== "detail",
+    countable: kind === "chair" || kind === "table" || kind === "showcase",
   };
+}
+
+function getSemanticKind(
+  baseKind: NonNullable<ReturnType<typeof classifySvgStyle>>["kind"],
+  sourceColor: string,
+  points: Vec2[],
+) {
+  if (sourceColor !== FURNITURE_FILL_COLOR) {
+    return baseKind;
+  }
+
+  const bounds = getBounds(points);
+  const area = bounds.width * bounds.depth;
+
+  if (area < FURNITURE_MIN_AREA) {
+    return "detail";
+  }
+
+  const aspectRatio = Math.max(bounds.width, bounds.depth) / Math.max(0.0001, Math.min(bounds.width, bounds.depth));
+
+  if (aspectRatio >= TABLE_ASPECT_RATIO || isSharpRectangle(points)) {
+    return "table";
+  }
+
+  return "chair";
+}
+
+function isSharpRectangle(points: Vec2[]) {
+  return points.length === 4;
 }
 
 function removeDuplicateClosingPoint(points: Vec2[]) {

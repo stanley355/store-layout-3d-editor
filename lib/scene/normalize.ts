@@ -12,7 +12,7 @@ export function normalizeSvgPoint(
   const centerY = viewMinY + viewHeight / 2;
 
   return {
-    x: (x - centerX) * scale,
+    x: -(x - centerX) * scale,
     z: -(y - centerY) * scale,
   };
 }

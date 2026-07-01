@@ -10,21 +10,21 @@ import { LayoutMesh } from "./LayoutMesh";
 type StoreViewportProps = {
   layout: StoreLayout | null;
   selectedObjectId: string | null;
-  wireframe: boolean;
   fitSignal: number;
+  className?: string;
   onSelectObject: (object: LayoutObject | null) => void;
 };
 
 export function StoreViewport({
   layout,
   selectedObjectId,
-  wireframe,
   fitSignal,
+  className = "h-[480px]",
   onSelectObject,
 }: StoreViewportProps) {
   return (
     <div
-      className="relative h-[480px] overflow-hidden rounded-lg border border-zinc-200 bg-slate-50 shadow-sm"
+      className={`relative overflow-hidden rounded-lg border border-zinc-200 bg-slate-50 shadow-sm ${className}`}
       data-testid="store-viewport"
     >
       <Canvas
@@ -51,7 +51,6 @@ export function StoreViewport({
             key={object.id}
             object={object}
             selected={object.id === selectedObjectId}
-            wireframe={wireframe}
             onSelect={onSelectObject}
           />
         ))}

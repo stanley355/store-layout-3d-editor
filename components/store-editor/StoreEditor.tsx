@@ -9,6 +9,7 @@ import { ObjectLegend } from "@/components/inspector/ObjectLegend";
 import { SvgUploadPanel } from "@/components/upload/SvgUploadPanel";
 import { StoreViewport } from "@/components/viewport/StoreViewport";
 import { EditorHeader } from "./EditorHeader";
+import { FullscreenLayoutOverlay } from "./FullscreenLayoutOverlay";
 import { LayoutStats } from "./LayoutStats";
 import { ViewportToolbar } from "./ViewportToolbar";
 
@@ -16,7 +17,7 @@ export function StoreEditor() {
   const [layout, setLayout] = useState<StoreLayout | null>(null);
   const [selectedObjectId, setSelectedObjectId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [wireframe, setWireframe] = useState(false);
+  const [fullscreenOpen, setFullscreenOpen] = useState(false);
   const [fitSignal, setFitSignal] = useState(0);
 
   const selectedObject = useMemo(
@@ -44,7 +45,7 @@ export function StoreEditor() {
     setLayout(null);
     setSelectedObjectId(null);
     setError(null);
-    setWireframe(false);
+    setFullscreenOpen(false);
   }
 
   return (
@@ -69,17 +70,15 @@ export function StoreEditor() {
             </div>
             <ViewportToolbar
               hasLayout={Boolean(layout)}
-              wireframe={wireframe}
               onClear={handleClear}
               onFitView={() => setFitSignal((value) => value + 1)}
-              onToggleWireframe={() => setWireframe((value) => !value)}
+              onOpenFullscreen={() => setFullscreenOpen(true)}
             />
           </div>
           <StoreViewport
             fitSignal={fitSignal}
             layout={layout}
             selectedObjectId={selectedObjectId}
-            wireframe={wireframe}
             onSelectObject={handleSelectObject}
           />
         </section>
@@ -88,6 +87,16 @@ export function StoreEditor() {
           <LayoutInspector layout={layout} selectedObject={selectedObject} />
         </aside>
       </main>
+      {layout && fullscreenOpen ? (
+        <FullscreenLayoutOverlay
+          fitSignal={fitSignal}
+          layout={layout}
+          selectedObjectId={selectedObjectId}
+          onClose={() => setFullscreenOpen(false)}
+          onFitView={() => setFitSignal((value) => value + 1)}
+          onSelectObject={handleSelectObject}
+        />
+      ) : null}
     </div>
   );
 }

@@ -1,21 +1,19 @@
 import type { StoreLayout } from "@/types/store-layout";
+import { getLayoutStats } from "@/lib/scene/layout-counts";
 
 type LayoutStatsProps = {
   layout: StoreLayout | null;
 };
 
 export function LayoutStats({ layout }: LayoutStatsProps) {
-  const counts = layout?.objects.reduce<Record<string, number>>((accumulator, object) => {
-    accumulator[object.kind] = (accumulator[object.kind] ?? 0) + 1;
-    return accumulator;
-  }, {});
+  const stats = getLayoutStats(layout);
 
   return (
     <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
-      <Stat label="Objects" testId="layout-object-count" value={layout?.objects.length ?? 0} />
-      <Stat label="Floors" value={counts?.floor ?? 0} />
-      <Stat label="Walls" value={counts?.wall ?? 0} />
-      <Stat label="Fixtures" value={counts?.fixture ?? 0} />
+      <Stat label="Objects" testId="layout-object-count" value={stats.objects} />
+      <Stat label="Chair" value={stats.chairs} />
+      <Stat label="Table" value={stats.tables} />
+      <Stat label="Showcase" value={stats.showcases} />
     </section>
   );
 }

@@ -7,11 +7,16 @@ const sampleSvg = `
   <rect x="10" y="10" width="80" height="50" fill="#B2A98D" />
   <rect x="10" y="10" width="80" height="8" fill="#754800" />
   <rect x="30" y="30" width="18" height="12" rx="3" fill="#A3D4D5" stroke="#307FE0" />
+  <circle cx="84" cy="74" r="4" fill="#CAB882" />
+  <rect x="92" y="70" width="8" height="8" fill="#CAB882" />
+  <rect x="20" y="70" width="22" height="6" fill="#CAB882" />
+  <rect x="50" y="70" width="2" height="2" fill="#CAB882" />
+  <rect x="70" y="70" width="8" height="8" fill="#BDA55E" />
   <path d="M5 5h1v1h-1z" fill="#307FE0" />
 </svg>`;
 
 describe("importSvgText", () => {
-  it("classifies store layout colors into floors, walls, fixtures, and filtered details", () => {
+  it("classifies store layout colors into walls, showcases, chairs, tables, and filtered details", () => {
     const layout = importSvgText(sampleSvg, {
       ...DEFAULT_SVG_IMPORT_OPTIONS,
       minDetailArea: 5,
@@ -21,7 +26,25 @@ describe("importSvgText", () => {
     expect(layout.source.height).toBe(100);
     expect(layout.objects.some((object) => object.kind === "floor")).toBe(true);
     expect(layout.objects.some((object) => object.kind === "wall")).toBe(true);
-    expect(layout.objects.some((object) => object.kind === "fixture")).toBe(true);
+    expect(layout.objects.some((object) => object.kind === "showcase")).toBe(true);
+    expect(layout.objects.some((object) => object.kind === "chair" && object.countable)).toBe(true);
+    expect(
+      layout.objects.some(
+        (object) =>
+          object.kind === "table" &&
+          object.countable &&
+          Math.abs(object.bounds.width - object.bounds.depth) < 0.001,
+      ),
+    ).toBe(true);
+    expect(
+      layout.objects.some(
+        (object) =>
+          object.kind === "table" &&
+          object.countable &&
+          Math.abs(object.bounds.width - object.bounds.depth) >= 0.001,
+      ),
+    ).toBe(true);
+    expect(layout.objects.some((object) => object.sourceColor === "#BDA55E" && object.countable)).toBe(false);
     expect(layout.objects.every((object) => object.bounds.width > 0)).toBe(true);
     expect(layout.objects.every((object) => object.bounds.depth > 0)).toBe(true);
     expect(layout.objects.find((object) => object.sourceColor === "#307FE0")).toBeUndefined();
@@ -33,7 +56,7 @@ describe("importSvgText", () => {
     expect(layout.bounds.width).toBeCloseTo(DEFAULT_SVG_IMPORT_OPTIONS.targetSceneSize);
     expect(layout.bounds.center.x).toBeCloseTo(0);
     expect(layout.bounds.center.z).toBeCloseTo(0);
-    expect(layout.objects[0].points[0].x).toBeLessThan(0);
+    expect(layout.objects[0].points[0].x).toBeGreaterThan(0);
     expect(layout.objects[0].points[0].z).toBeGreaterThan(0);
   });
 
