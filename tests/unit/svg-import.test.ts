@@ -50,6 +50,29 @@ describe("importSvgText", () => {
     expect(layout.objects.find((object) => object.sourceColor === "#307FE0")).toBeUndefined();
   });
 
+  it("initializes editable zone metadata for imported countable objects", () => {
+    const layout = importSvgText(sampleSvg, DEFAULT_SVG_IMPORT_OPTIONS);
+    const table = layout.objects.find((object) => object.kind === "table" && object.countable);
+    const floor = layout.objects.find((object) => object.kind === "floor");
+
+    expect(table).toMatchObject({
+      displayColor: "#bca15f",
+      zoneLabel: "Table",
+      metrics: [],
+      showFloatingCard: false,
+      heatmapEnabled: false,
+      heatmapIntensity: 0.5,
+    });
+    expect(floor).toMatchObject({
+      displayColor: "#b7ad91",
+      zoneLabel: "Floor plate",
+      metrics: [],
+      showFloatingCard: false,
+      heatmapEnabled: false,
+      heatmapIntensity: 0.5,
+    });
+  });
+
   it("normalizes SVG coordinates into a centered auto-fit scene", () => {
     const layout = importSvgText(sampleSvg, DEFAULT_SVG_IMPORT_OPTIONS);
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef, type RefObject } from "react";
 import { Canvas } from "@react-three/fiber";
 import { Grid, Environment } from "@react-three/drei";
 import type { LayoutObject, StoreLayout } from "@/types/store-layout";
@@ -22,8 +23,11 @@ export function StoreViewport({
   className = "h-[480px]",
   onSelectObject,
 }: StoreViewportProps) {
+  const viewportRef = useRef<HTMLDivElement>(null);
+
   return (
     <div
+      ref={viewportRef}
       className={`relative overflow-hidden rounded-lg border border-zinc-200 bg-slate-50 shadow-sm ${className}`}
       data-testid="store-viewport"
     >
@@ -51,6 +55,7 @@ export function StoreViewport({
             key={object.id}
             object={object}
             selected={object.id === selectedObjectId}
+            htmlPortal={viewportRef as RefObject<HTMLElement>}
             onSelect={onSelectObject}
           />
         ))}

@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { LayoutObject, StoreLayout } from "@/types/store-layout";
+import { getLayoutExportFileName, serializeLayoutForExport } from "@/lib/layout-export/serialize-layout";
 import { importSvgText } from "@/lib/svg-import/import-svg-text";
 import { DEFAULT_SVG_IMPORT_OPTIONS } from "@/lib/svg-import/config";
 import { LayoutInspector } from "@/components/inspector/LayoutInspector";
@@ -41,6 +42,38 @@ export function StoreEditor() {
     setSelectedObjectId(object?.id ?? null);
   }
 
+  function handleUpdateObject(objectId: string, updates: Partial<LayoutObject>) {
+    setLayout((currentLayout) => {
+      if (!currentLayout) {
+        return currentLayout;
+      }
+
+      return {
+        ...currentLayout,
+        objects: currentLayout.objects.map((object) =>
+          object.id === objectId ? { ...object, ...updates } : object,
+        ),
+      };
+    });
+  }
+
+  function handleExportJson() {
+    if (!layout) {
+      return;
+    }
+
+    const serializedLayout = serializeLayoutForExport(layout);
+    const blob = new Blob([JSON.stringify(serializedLayout, null, 2)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = getLayoutExportFileName(layout.source.fileName);
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
   function handleClear() {
     setLayout(null);
     setSelectedObjectId(null);
@@ -71,6 +104,7 @@ export function StoreEditor() {
             <ViewportToolbar
               hasLayout={Boolean(layout)}
               onClear={handleClear}
+              onExportJson={handleExportJson}
               onFitView={() => setFitSignal((value) => value + 1)}
               onOpenFullscreen={() => setFullscreenOpen(true)}
             />
@@ -84,7 +118,11 @@ export function StoreEditor() {
         </section>
         <aside className="space-y-4">
           <LayoutStats layout={layout} />
-          <LayoutInspector layout={layout} selectedObject={selectedObject} />
+          <LayoutInspector
+            layout={layout}
+            selectedObject={selectedObject}
+            onUpdateObject={handleUpdateObject}
+          />
         </aside>
       </main>
       {layout && fullscreenOpen ? (

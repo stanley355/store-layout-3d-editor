@@ -2,6 +2,7 @@ import { SVGLoader } from "three/addons/loaders/SVGLoader.js";
 import type { Shape, ShapePath } from "three";
 import type { LayoutObject, StoreLayout, SvgImportOptions, Vec2 } from "@/types/store-layout";
 import { getBounds, getPolygonArea } from "@/lib/scene/bounds";
+import { LAYOUT_MATERIAL_COLORS } from "@/lib/scene/layout-colors";
 import { normalizeSvgPoint } from "@/lib/scene/normalize";
 import {
   FURNITURE_FILL_COLOR,
@@ -98,17 +99,26 @@ function convertShape(
     return null;
   }
 
+  const countable = kind === "chair" || kind === "table" || kind === "showcase";
+  const label = KIND_LABEL_MAP[kind];
+
   return {
     id: `svg-${pathIndex}-${shapeIndex}`,
     kind,
     sourceColor: classification.sourceColor,
-    label: KIND_LABEL_MAP[kind],
+    displayColor: LAYOUT_MATERIAL_COLORS[kind],
+    label,
+    zoneLabel: label,
+    metrics: [],
     points: dedupedPoints,
     bounds: getBounds(dedupedPoints),
     height: KIND_HEIGHT_MAP[kind],
     elevation: KIND_ELEVATION_MAP[kind],
     selectable: kind !== "detail",
-    countable: kind === "chair" || kind === "table" || kind === "showcase",
+    countable,
+    showFloatingCard: false,
+    heatmapEnabled: false,
+    heatmapIntensity: 0.5,
   };
 }
 

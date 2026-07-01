@@ -7,7 +7,10 @@ function object(kind: LayoutObject["kind"], countable = true): LayoutObject {
     id: `${kind}-${countable}`,
     kind,
     sourceColor: "#000000",
+    displayColor: "#000000",
     label: kind,
+    zoneLabel: kind,
+    metrics: [],
     points: [],
     bounds: {
       minX: 0,
@@ -22,6 +25,9 @@ function object(kind: LayoutObject["kind"], countable = true): LayoutObject {
     elevation: 0,
     selectable: true,
     countable,
+    showFloatingCard: countable,
+    heatmapEnabled: false,
+    heatmapIntensity: 0.5,
   };
 }
 

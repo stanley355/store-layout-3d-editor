@@ -1,9 +1,12 @@
 import { expect, type Page, test } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 import { PNG } from "pngjs";
 
 const sampleSvgPath = "C:/Users/USER/Downloads/Group 517347117.svg";
 
 test("imports the sample SVG and renders a nonblank 3D viewport", async ({ page }) => {
+  test.setTimeout(60_000);
+
   await page.goto("/");
 
   await page.locator('input[type="file"]').setInputFiles(sampleSvgPath);
@@ -21,14 +24,33 @@ test("imports the sample SVG and renders a nonblank 3D viewport", async ({ page 
   await expect(page.getByText("Fixtures")).toHaveCount(0);
   await expect(page.getByRole("button", { name: /wireframe/i })).toHaveCount(0);
   await expect(page.getByRole("button", { name: /fullscreen/i })).toBeVisible();
+  await expect(page.getByRole("button", { name: /export json/i })).toBeEnabled();
 
   const canvas = page.locator("canvas").first();
   await expect(canvas).toBeVisible();
   await expect.poll(async () => getCanvasFit(page)).toEqual({ widthDelta: 0, heightDelta: 0 });
+  await expect
+    .poll(async () => page.getByTestId("zone-floating-card").count(), { timeout: 15_000 })
+    .toBe(0);
 
   await expect
-    .poll(async () => countNearBlackPixels(await page.getByTestId("store-viewport").screenshot()))
-    .toBeLessThan(100);
+    .poll(async () => countNonBackgroundPixels(await canvas.screenshot()), { timeout: 15_000 })
+    .toBeGreaterThan(100);
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: /export json/i }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("Group 517347117-layout.json");
+  const exportPath = await download.path();
+  expect(exportPath).toBeTruthy();
+  const exported = JSON.parse(await readFile(exportPath!, "utf8"));
+  expect(exported.schemaVersion).toBe(1);
+  expect(exported.source.fileName).toBe("Group 517347117.svg");
+  expect(
+    exported.objects.some(
+      (object: { kind: string; zoneLabel: string }) => object.kind === "table" && object.zoneLabel,
+    ),
+  ).toBe(true);
 
   await page.getByRole("button", { name: /fullscreen/i }).click();
   await expect(page.getByTestId("fullscreen-layout")).toBeVisible();
@@ -36,6 +58,12 @@ test("imports the sample SVG and renders a nonblank 3D viewport", async ({ page 
     page.getByTestId("fullscreen-layout").getByTestId("legend").getByRole("heading", { name: "Legend" }),
   ).toBeVisible();
   await expect(page.getByTestId("fullscreen-layout").locator("canvas")).toBeVisible();
+  await expect
+    .poll(
+      async () => page.getByTestId("fullscreen-layout").getByTestId("zone-floating-card").count(),
+      { timeout: 15_000 },
+    )
+    .toBe(0);
 });
 
 async function getCanvasFit(page: Page) {
@@ -56,9 +84,9 @@ async function getCanvasFit(page: Page) {
   });
 }
 
-function countNearBlackPixels(buffer: Buffer) {
+function countNonBackgroundPixels(buffer: Buffer) {
   const png = PNG.sync.read(buffer);
-  let blackPixels = 0;
+  let nonBackgroundPixels = 0;
 
   for (let index = 0; index < png.data.length; index += 64) {
     const red = png.data[index];
@@ -66,10 +94,10 @@ function countNearBlackPixels(buffer: Buffer) {
     const blue = png.data[index + 2];
     const alpha = png.data[index + 3];
 
-    if (alpha > 0 && red < 24 && green < 24 && blue < 24) {
-      blackPixels += 1;
+    if (alpha > 0 && Math.abs(red - 248) + Math.abs(green - 250) + Math.abs(blue - 252) > 40) {
+      nonBackgroundPixels += 1;
     }
   }
 
-  return blackPixels;
+  return nonBackgroundPixels;
 }

@@ -15,17 +15,29 @@ export type LayoutBounds = {
   center: Vec2;
 };
 
+export type ZoneMetric = {
+  id: string;
+  label: string;
+  value: string;
+};
+
 export type LayoutObject = {
   id: string;
   kind: LayoutObjectKind;
   sourceColor: string;
+  displayColor: string;
   label: string;
+  zoneLabel: string;
+  metrics: ZoneMetric[];
   points: Vec2[];
   bounds: LayoutBounds;
   height: number;
   elevation: number;
   selectable: boolean;
   countable: boolean;
+  showFloatingCard: boolean;
+  heatmapEnabled: boolean;
+  heatmapIntensity: number;
 };
 
 export type StoreLayout = {
